@@ -1,8 +1,8 @@
 // FridayFind — a black-friday-deal-finder-01 entry (Node 22, standard library
 // only). The site is this directory's app/ folder: plain static files a
 // browser opens at app/index.html (no build step, no library, no network
-// request). Its 42 deals were found and checked by the maker on the live web
-// on 27 Nov 2026 and live in app/data.js, each with its store, sale price,
+// request). Its 95 deals were found and checked by the maker on the live web
+// on 27–28 Nov 2026 and live in app/data.js, each with its store, sale price,
 // usual price, store link, check time, source and an honest verdict.
 // This program hands it in: it copies app/ and screenshots/ from beside this
 // file to $MAKEFUN_OUTPUT_DIR (default /output) and writes dossier.json, the
@@ -45,6 +45,23 @@ function fail(message) {
 }
 
 // --- 1. Pre-flight validation, before anything is copied. ---
+// Deals-data sanity: every deal must have a unique id, a known store and
+// category, and a sale price below its usual price. A bad row fails loudly
+// here instead of shipping a board that lies about a discount.
+{
+  const { deals, CATEGORIES, STORES } = await import('./app/data.js');
+  const seen = new Set();
+  for (const d of deals) {
+    if (!d.id || seen.has(d.id)) fail(`duplicate or missing deal id: ${d.id}`);
+    seen.add(d.id);
+    if (!STORES.includes(d.store)) fail(`deal ${d.id} names unknown store: ${d.store}`);
+    if (!CATEGORIES.some((c) => c.id === d.category)) fail(`deal ${d.id} names unknown category: ${d.category}`);
+    if (!(d.price > 0 && d.was > d.price)) fail(`deal ${d.id} has a price that is not below its usual price: ${d.price} vs ${d.was}`);
+    if (!d.url || !d.checked || !d.source || !d.verdict || !d.note) fail(`deal ${d.id} is missing url, checked, source, verdict or note`);
+  }
+  console.log(`deals data OK: ${deals.length} deals, ${seen.size} unique ids, all priced below usual`);
+}
+
 function walkApp(dir) {
   let entries = 0;
   let bytes = 0;
