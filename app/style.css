@@ -26,19 +26,34 @@ body {
 #app { max-width: 1180px; margin: 0 auto; padding: 0 16px 32px; }
 a { color: var(--gold); }
 
-/* Hero */
+/* Hero — kept compact so the deal grid starts high on the cover shot. */
 .hero {
   text-align: center;
-  padding: 28px 12px 18px;
+  padding: 16px 12px 12px;
   background: linear-gradient(160deg, #3a1503 0%, #7a1d05 45%, #2b0a02 100%);
   border: 1px solid var(--line);
   border-radius: 0 0 18px 18px;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .kicker { margin: 0 0 4px; letter-spacing: 2px; font-size: 12px; font-weight: 700; color: #ffd97a; }
-.hero h1 { margin: 0; font-size: 52px; line-height: 1; letter-spacing: -1px; color: #fff; text-shadow: 0 3px 0 #7a1d05; }
+.hero h1 { margin: 0; font-size: 44px; line-height: 1; letter-spacing: -1px; color: #fff; text-shadow: 0 3px 0 #7a1d05; }
 .hero h1::after { content: " 🔥"; }
-.tag { max-width: 720px; margin: 10px auto 0; color: #ffe9bd; font-size: 15px; }
+.tag { max-width: 720px; margin: 8px auto 0; color: #ffe9bd; font-size: 15px; }
+
+/* Biggest cuts today — the five deepest discounts, first thing on the page. */
+.top5 { margin-bottom: 14px; }
+.top5 h2 { margin: 0 0 8px; font-size: 16px; color: var(--gold); }
+.top-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.top-item {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px; text-decoration: none; color: var(--text);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.top-item b { color: var(--gold); font-size: 13px; }
+.top-title { font-size: 13px; font-weight: 700; line-height: 1.25; }
+.top-store { font-size: 12px; color: var(--muted); }
+.top-pct { font-size: 20px; font-weight: 800; color: #fff; background: var(--red); border-radius: 6px; padding: 1px 7px; align-self: flex-start; }
+.top-now { font-size: 15px; font-weight: 800; color: var(--gold); }
 
 /* Stats strip */
 .stats {
@@ -139,11 +154,13 @@ h2 { margin: 26px 0 12px; font-size: 20px; }
 
 @media (max-width: 900px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
+  .top-list { grid-template-columns: repeat(3, 1fr); }
   .stats { grid-template-columns: repeat(3, 1fr); }
   .hero h1 { font-size: 40px; }
 }
 @media (max-width: 560px) {
   .grid { grid-template-columns: 1fr; }
+  .top-list { grid-template-columns: repeat(2, 1fr); }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .hero h1 { font-size: 34px; }
   .detail { flex-direction: column; }
