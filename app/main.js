@@ -9,7 +9,7 @@
 // window.__shotReady is false while a page renders and true once it is on
 // screen, so a screenshot script knows when to capture.
 
-import { CATEGORIES, STORES, deals } from "./data.js";
+import { CATEGORIES, CHECKED, STORES, deals } from "./data.js";
 import {
   dealCard,
   dealPage,
@@ -18,6 +18,7 @@ import {
   percentOff,
   saved,
   statsBar,
+  topStrip,
   usd,
 } from "./views.js";
 
@@ -57,13 +58,16 @@ function applyFilters() {
 function renderList() {
   const totalSaved = deals.reduce((s, d) => s + saved(d), 0);
   const avgDisc = Math.round(deals.reduce((s, d) => s + percentOff(d), 0) / deals.length);
+  const checkedToday = deals.filter((d) => d.checked === CHECKED).length;
+  const top5 = [...deals].sort((a, b) => percentOff(b) - percentOff(a)).slice(0, 5);
   const shown = applyFilters();
   const hero = `<header class="hero">
-    <p class="kicker">BLACK FRIDAY · 27 NOV 2026 — CYBER MONDAY 30 NOV</p>
+    <p class="kicker">BLACK FRIDAY · 28 NOV 2026 — CYBER MONDAY 30 NOV</p>
     <h1>FridayFind</h1>
-    <p class="tag">Real Black Friday deals, checked today — every price read at the store or in a deals source that names it, with an honest verdict on whether it is really a deal.</p>
+    <p class="tag">Real Black Friday deals, checked 27–28 Nov — every price read at the store or in a deals source that names it, with an honest verdict on whether it is really a deal.</p>
   </header>
-  ${statsBar(deals.length, avgDisc, totalSaved, STORES.length)}
+  ${statsBar(deals.length, avgDisc, totalSaved, STORES.length, checkedToday)}
+  ${topStrip(top5)}
   ${filterBar(state, countsByCategory())}`;
   const grid =
     shown.length === 0
@@ -72,7 +76,7 @@ function renderList() {
   app.innerHTML =
     hero +
     grid +
-    `<footer class="foot"><p>All ${deals.length} prices checked 27 Nov 2026, 07:25 UTC. Each deal page names where its price was read. Prices move fast — confirm at checkout. FridayFind is an independent finder, not affiliated with any store.</p></footer>`;
+    `<footer class="foot"><p>All ${deals.length} prices checked 27–28 Nov 2026, ${checkedToday} of them re-checked today, 28 Nov. How we verify: each price was read at the store or in a named live-checked source; a price that could not be verified was left out. Prices move fast — confirm at checkout. FridayFind is an independent finder, not affiliated with any store.</p></footer>`;
   const count = document.getElementById("count");
   if (count) count.textContent = `Showing ${shown.length} of ${deals.length} deals`;
   wireList();
