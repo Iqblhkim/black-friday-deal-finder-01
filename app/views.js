@@ -2,7 +2,7 @@
 // escaped before it goes into the page. No network: all markup comes from
 // data.js and this file.
 
-import { CATEGORIES, STORES } from "./data.js";
+import { CATEGORIES, STORES, deals } from "./data.js";
 
 export const escape = (s) =>
   String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -85,14 +85,26 @@ export function filterBar(state, counts) {
 </section>`;
 }
 
-export function statsBar(total, avgDisc, totalSaved, storeCount) {
+export function statsBar(total, avgDisc, totalSaved, storeCount, checkedToday) {
   return `<section class="stats">
   <div><b>${total}</b><span>verified deals</span></div>
   <div><b>${avgDisc}%</b><span>average discount</span></div>
   <div><b>${usd(totalSaved)}</b><span>total savings</span></div>
   <div><b>${storeCount}</b><span>stores checked</span></div>
-  <div><b>27 Nov</b><span>all prices checked today</span></div>
+  <div><b>${checkedToday}</b><span>re-checked today, 28 Nov</span></div>
 </section>`;
+}
+
+// The five biggest cuts today, shown as a strip under the stats so the best
+// deals are the first thing a shopper sees. Each links to its deal page.
+export function topStrip(top5) {
+  const items = top5
+    .map(
+      (d, i) =>
+        `<a class="top-item" href="#/deal/${encodeURIComponent(d.id)}"><b>#${i + 1}</b><span class="top-title">${escape(d.title)}</span><span class="top-store">${escape(d.store)}</span><span class="top-pct">−${percentOff(d)}%</span><span class="top-now">${usd(d.price)}</span></a>`,
+    )
+    .join("");
+  return `<section class="top5" aria-label="Biggest cuts today"><h2>🔥 Biggest cuts today</h2><div class="top-list">${items}</div></section>`;
 }
 
 export function dealPage(d, similar) {
@@ -116,5 +128,5 @@ ${similar.length ? `<h2>More ${escape(d.category)} deals</h2><div class="grid">$
 }
 
 export function missing() {
-  return `<h1>Deal not found</h1><p>There is no deal at this address. <a href="#/">See all 42 verified deals</a>.</p>`;
+  return `<h1>Deal not found</h1><p>There is no deal at this address. <a href="#/">See all ${deals.length} verified deals</a>.</p>`;
 }
